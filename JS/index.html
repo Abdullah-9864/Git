@@ -5,9 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <!-- <link rel="stylesheet" href="style.css"> -->
-    <script src="script.js"></script>
 </head>
 <body>
     Hello world!
+    <h2>What can JS do?</h2>
+    <p>Javascript can change HTML content.</p>
+    <div id="demo"></div>
+
+    <button onclick="document.getElementById('myImage').src='on.jpg'">Turn on the light</button>
+
+    <img src="off.jpg" alt="Light bulb" style="width:100px; height:100px;" id="myImage">
+
+    <button onclick="document.getElementById('myImage').src='off.jpg'">Turn off the light</button>
+    
+
+    <script>
+        document.getElementById("demo").innerHTML="Hello js";
+        window.alert(12);
+    </script>
+    <!-- <script src="script.js"></script> -->
 </body>
 </html>

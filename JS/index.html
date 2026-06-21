@@ -4,25 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <!-- <link rel="stylesheet" href="style.css"> -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    Hello world!
-    <h2>What can JS do?</h2>
-    <p>Javascript can change HTML content.</p>
-    <div id="demo"></div>
+    
+    <div class="parent">
 
-    <button onclick="document.getElementById('myImage').src='on.jpg'">Turn on the light</button>
+        <h1>
+        Counter Application
+    </h1>
 
-    <img src="off.jpg" alt="Light bulb" style="width:100px; height:100px;" id="myImage">
+    <div class="button">
+        <button id="decrement">Decrement</button>
+        <button id="reset">Reset</button>
+        <button id="increment">Increment</button>
+    </div>
 
-    <button onclick="document.getElementById('myImage').src='off.jpg'">Turn off the light</button>
+    <div class="counter">
+        0
+    </div>
+    </div>
     
 
-    <script>
-        document.getElementById("demo").innerHTML="Hello js";
-        window.alert(12);
-    </script>
-    <!-- <script src="script.js"></script> -->
+    <script src="script.js"></script>
 </body>
 </html>

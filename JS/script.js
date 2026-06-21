@@ -1,30 +1,23 @@
-// console.log(a);
-// let a=23;
+const counter = document.querySelector('.counter');
+const incrementBtn = document.querySelector('#increment');
+const decrementBtn = document.querySelector('#decrement');
+const resetBtn = document.querySelector('#reset');
+let count = 0;
 
-// var->hoist->undefined
-// const->hoist->x
-// let->hoist->x
-document.getElementById('demo').innerHTML='Hello JavaScript';
-document.getElementById('demo').style.fontSize="100px"
+incrementBtn.addEventListener('click', function() 
+{
+  count++;                          // increases count by 1
+  counter.innerText = count;        // updates the number on screen
+});
 
-let a;
-console.log(a);
+decrementBtn.addEventListener('click', function()
+{
+    count--;
+    counter.innerText = count;
+});
 
-let b=null;
-console.log(b);
-
-console.log(true)
-
-
-// type coercion
-
-// Operators in js
-
-// Arithmetic, comparison, logical, assignment, unary, ternary
-
-
-
-
-
-
-
+resetBtn.addEventListener('click', function()
+{
+    count=0;
+    counter.innerText=count;
+});

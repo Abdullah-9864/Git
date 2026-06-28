@@ -1,28 +1,29 @@
-#include<iostream>
+
+
+
+
+#include <iostream>
 using namespace std;
 
-int count;
-
-void fibonacci(int prev1,int prev2)
+int fibonacci(int n)
 {
-    if(count <=19)
-    {
-        int newFib=prev1+prev2;
-        cout<<newFib<<endl;
-        prev1=prev2;
-        prev2=newFib;
-        count++;
-        fibonacci(prev1,prev2);
-    }
-    else
-    return;
+    if (n == 0)
+        return 0;
+
+    if (n == 1)
+        return 1;
+
+    return fibonacci(n - 1) + fibonacci(n - 2);
 }
-main()
+
+int main()
 {
-    cout<<0<<endl;
-    cout<<1<<endl;
-    fibonacci(0,1);
+    int n;
+
+    cout << "Enter the index (n): ";
+    cin >> n;
+
+    cout << "F(" << n << ") = " << fibonacci(n);
+
     return 0;
-
-
 }

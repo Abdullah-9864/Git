@@ -1,20 +1,28 @@
 #include<iostream>
 using namespace std;
-main()
+
+int count=2;
+
+void fibonacci(int prev1,int prev2)
 {
-    int prev1=0;
-    int prev2=1;
-    int newFib;
-    cout<<prev1<<endl;
-    cout<<prev2<<endl;
-    for(int fib=1; fib<=18; fib++)
+    if(count <=19)
     {
-        newFib=prev1+prev2;
-        cout<<(newFib)<<endl;
+        int newFib=prev1+prev2;
+        cout<<count<<":"<<newFib<<endl;
         prev1=prev2;
         prev2=newFib;
-        
-
-
+        count++;
+        fibonacci(prev1,prev2);
     }
+    else
+    return;
+}
+main()
+{
+    cout<<0<<":"<<0<<endl;
+    cout<<1<<":"<<1<<endl;
+    fibonacci(0,1);
+    return 0;
+
+
 }

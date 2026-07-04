@@ -6,3 +6,5 @@ git config --global user.name "abdullah9864"
 taskkill /F /IM ollama.exe
 
 ollama launch openclaw --model qwen3-coder
+
+mongodb://localhost:27017

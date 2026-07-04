@@ -8,3 +8,10 @@ taskkill /F /IM ollama.exe
 ollama launch openclaw --model qwen3-coder
 
 mongodb://localhost:27017
+
+
+"-g",
+"-std=c++20",
+"${workspaceFolder}\| *. cpp",
+"-o",
+"${fileDirname}\\rooster.exe"

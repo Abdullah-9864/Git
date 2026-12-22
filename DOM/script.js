@@ -11,7 +11,8 @@ a.href="https://www.google.com"
 // a.setAttribute("href","https://www.google.com")
 
 
-let h1=document.createElement("h1");
-h1.textContent="hello how are  you";
-document.querySelector("body").prepend(h1)
+let h3=document.createElement("h1");
+h2.textContent="hello how are  you";
+document.querySelector("body").prepend(h2);
+
 

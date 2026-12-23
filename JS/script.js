@@ -1,0 +1,19 @@
+
+// const a;
+
+
+let x;                 //variable declaration
+function foo() {}      //function declaration
+class Bar {}           //class declaration
+
+
+x=23;                  //initialization
+
+
+var r=232;
+console.log(window.x)
+
+
+
+
+

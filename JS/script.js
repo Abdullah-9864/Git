@@ -1,5 +1,5 @@
 
-const a;
+// const a;
 
 
 let x;                 //variable declaration
@@ -8,5 +8,9 @@ class Bar {}           //class declaration
 
 
 x=23;                  //initialization
+
+
+var r=232;
+console.log(window.x)
 
 

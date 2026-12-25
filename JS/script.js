@@ -14,6 +14,25 @@ var r=232;
 console.log(window.r)
 
 
+var r;
+
+const name="abdullah";
+
+const bride="laby";
+
+
+console.log(w);
+
+
+
+var w=345;
+
+
+
+
+
+
+
 
 
 

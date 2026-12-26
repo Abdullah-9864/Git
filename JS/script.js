@@ -29,6 +29,11 @@ var w=345;
 
 
 
+console.log(t);
+
+let t=3433;
+
+
 
 
 

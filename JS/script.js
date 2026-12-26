@@ -10,8 +10,8 @@ class Bar {}           //class declaration
 x=23;                  //initialization
 
 
-var r=232;     //you can redeclare and there will be no error
-console.log(window.x)
+var r=232;
+console.log(window.r)
 
 
 var r;

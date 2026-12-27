@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timetable Filter</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --text:#1b1f2a; --muted:#667085; --line:#e0e4ee;
+  --accent:#3b5bdb; --accent-soft:#e7ecff; --warn:#b4540a; --warn-bg:#fff1e0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1117; --card:#181b24; --text:#e8eaf2; --muted:#9aa1b6; --line:#2a2f3d;
+    --accent:#7b93ff; --accent-soft:#232a4d; --warn:#ffb36b; --warn-bg:#3a2a16;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1117; --card:#181b24; --text:#e8eaf2; --muted:#9aa1b6; --line:#2a2f3d;
+  --accent:#7b93ff; --accent-soft:#232a4d; --warn:#ffb36b; --warn-bg:#3a2a16;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+h1{font-size:19px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin-top:2px;word-break:break-word}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{appearance:none;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:15px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.small{min-height:38px;padding:0 12px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:36px 16px;text-align:center;background:var(--card);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop b{font-size:17px}
+.muted{color:var(--muted)}
+.msg{margin:8px 0;padding:11px 13px;border-radius:12px;background:var(--accent-soft);font-size:14.5px}
+.msg.err{background:var(--warn-bg);color:var(--warn)}
+.step{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.link{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;cursor:pointer;padding:6px 2px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.pills:last-child{margin-bottom:0}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.scroll::-webkit-scrollbar{display:none}
+.scroll .pill{flex:0 0 auto}
+.pill{appearance:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:15px;cursor:pointer;position:relative}
+.pill.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.pill.has:not(.on){border-color:var(--accent);color:var(--accent);font-weight:600}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.active:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 3px 3px 12px;font-size:14px;font-weight:600;max-width:100%}
+.chip small{font-weight:500;opacity:.75}
+.chip button{width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:19px;line-height:1;cursor:pointer;flex:0 0 auto}
+details.more{padding:0}
+details.more>summary{cursor:pointer;list-style:none;padding:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"▾";color:var(--muted)}
+details.more[open]>summary::after{content:"▴"}
+details.more .inner{padding:0 14px 14px}
+.badge{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;margin-left:8px;text-align:center}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:0 0 5px;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=search]{width:100%;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;font-size:16px}
+.sg{position:relative;margin-bottom:14px}
+.sg-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.2);max-height:250px;overflow:auto;z-index:30}
+.sg-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);padding:13px 14px;font:inherit;font-size:15px;cursor:pointer}
+.sg-item:last-child{border-bottom:0}
+.sg-none{padding:13px 14px;color:var(--muted);font-size:14px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;border:0;border-right:1px solid var(--line);background:var(--card);color:var(--text);min-height:44px;padding:0 10px;font:inherit;font-size:15px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+label.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}
+label.chk input{width:20px;height:20px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bg);display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0}
+.bar .seg{width:150px}
+.dayhead{font-weight:700;font-size:13px;margin:14px 2px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.dayblocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.blk{background:var(--card);border:1px solid var(--line);border-left-width:5px;border-radius:14px;padding:12px 14px}
+.blk .time{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+.blk .time span{color:var(--muted);font-weight:500}
+.blk .course{font-size:17px;font-weight:700;margin-top:2px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn);margin-left:8px;vertical-align:2px}
+.blk .meta{color:var(--muted);font-size:14px;margin-top:3px}
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch}
+table.g{border-collapse:separate;border-spacing:0;min-width:100%}
+table.g th,table.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;vertical-align:top;font-size:13px}
+table.g thead th{background:var(--bg);font-weight:600;white-space:nowrap;padding:8px}
+table.g th.d{position:sticky;left:0;z-index:2;background:var(--bg);width:52px;min-width:52px;text-align:center}
+table.g td{min-width:120px}
+.cell{border-left:3px solid;border-radius:6px;padding:5px 7px;height:100%}
+.cell b{display:block}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 2px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.empty .big{font-size:30px;margin-bottom:6px}
+@media (min-width:700px){ .wrap{padding:18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="title">📅 Timetable Filter</h1>
+      <div class="sub" id="fileInfo">Loading…</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="btnRefresh" hidden>↻ Refresh</button>
+      <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
+    </div>
+  </header>
+
+  <div id="msg"></div>
+
+  <div class="drop" id="drop">
+    <b>Tap to upload a timetable file</b>
+    <div class="muted" style="margin-top:4px">Excel (.xlsx, .xls, .csv) or PDF. The file stays on your device.</div>
+  </div>
+
+  <div id="app" hidden>
+    <section class="card" id="quick">
+      <div class="step">1 · Degree</div>
+      <div class="pills" id="degrees"></div>
+      <div id="semWrap" hidden>
+        <div class="step">2 · Semester</div>
+        <div class="pills" id="sems"></div>
+      </div>
+      <div id="secWrap" hidden>
+        <div class="step"><span>3 · Section</span><button class="link" id="btnAllSec">Select all</button></div>
+        <div class="pills" id="secs"></div>
+      </div>
+      <div class="active" id="active"></div>
+    </section>
+
+    <div class="scroll" id="days" aria-label="Day"></div>
+
+    <details class="card more" id="more">
+      <summary><span>More filters<span class="badge" id="moreCount" hidden></span></span></summary>
+      <div class="inner">
+        <div style="margin-bottom:14px">
+          <label class="f" for="q">Search anything</label>
+          <input type="search" id="q" placeholder="Teacher, course, room…" autocomplete="off">
+        </div>
+        <div class="sg" data-k="teachers">
+          <label class="f">Teacher</label>
+          <input type="text" placeholder="Tap to see teachers" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="sg-list" hidden></div>
+        </div>
+        <div class="sg" data-k="courses">
+          <label class="f">Course</label>
+          <input type="text" placeholder="Tap to see courses" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="sg-list" hidden></div>
+        </div>
+        <div class="sg" data-k="rooms">
+          <label class="f">Room</label>
+          <input type="text" placeholder="Tap to see rooms" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="sg-list" hidden></div>
+        </div>
+        <label class="f">Type</label>
+        <div class="seg" id="typeSeg" style="margin-bottom:10px">
+          <button data-t="" class="on">All</button>
+          <button data-t="L">Lectures</button>
+          <button data-t="P">Labs</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="hideTba"> Hide “Not Alloted” classes</label>
+        <button class="btn small" id="btnReset" style="margin-top:6px">Reset all filters</button>
+      </div>
+    </details>
+
+    <div class="bar">
+      <div><b id="count">0</b> <span class="muted" id="countTxt">classes</span></div>
+      <div class="seg" id="viewSeg">
+        <button data-v="list" class="on">List</button>
+        <button data-v="grid">Grid</button>
+      </div>
+    </div>
+
+    <div id="results"></div>
+    <div style="margin:12px 0 24px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="btnCsv">Download as CSV</button><button class="btn small" id="btnOwn">Use my own file</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- ============ SITE OWNER SETTINGS ============ -->
+<script>
+const CONFIG = {
+  // Paste the Web app URL from your Apps Script deployment (it ends with /exec).
+  CONNECTOR_URL: 'https://script.google.com/macros/s/AKfycbwS0LaOMnZRk8MvUCizt7_cSmVC_mpiSfc3K7b2TLqXl6QBE215QOQTdwk4WEdS2H5l4g/exec',
+  // Name shown at the top of the page.
+  TITLE: 'Timetable Filter',
+  // How often (minutes) the site checks for a newer timetable when someone opens it.
+  REFRESH_MINUTES: 30
+};
+</script>
+
+<!-- ============ CORE PARSING (no DOM access) ============ -->
+<script id="core">
+const DAY_ORDER = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAY_RE = /^(mon(day)?|tue(s|sday)?|wed(nesday)?|thu(r|rs|rsday)?|fri(day)?|sat(urday)?|sun(day)?)\.?$/i;
+const TIME_RE = /(\d{1,2})[:.](\d{2})\s*(?:am|pm)?\s*(?:-|–|—|to)\s*(\d{1,2})[:.](\d{2})\s*(?:am|pm)?/i;
+const SEC_RE = /[A-Z]{2,5}(?:\([A-Za-z&]+\))?-\d+(?:st|nd|rd|th)-[A-Za-z]\d*/g;
+const COURSE_RE = /\b[A-Z]{2,4}-\d{3}[A-Z]?(?:-P)?\b/;
+const LABEL_RE = /^(class\s*room|class|room|day|venue)$/i;
+
+function normDay(s){
+  s = String(s || '').trim();
+  if (!DAY_RE.test(s)) return null;
+  return DAY_ORDER.find(d => d.toLowerCase() === s.slice(0,3).toLowerCase()) || null;
+}
+function toMin(h, m){ h = +h; m = +m; if (h < 8) h += 12; return h * 60 + m; }
+function parseTime(c){
+  c = String(c || '').trim();
+  if (!c || c.length > 30) return null;
+  const m = TIME_RE.exec(c);
+  if (!m) return null;
+  const s = toMin(m[1], m[2]), e = toMin(m[3], m[4]);
+  if (e <= s) return null;
+  return { s, e, label: c };
+}
+function fmtMin(min){
+  const h = Math.floor(min / 60), m = min % 60;
+  return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h >= 12 ? ' pm' : ' am');
+}
+
+/* One timetable cell -> {course, practical, sections[], teacher, vf, tba} */
+function parseCell(text){
+  const joined = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!joined) return null;
+  const sections = [...new Set((joined.match(SEC_RE) || []).map(s => s.replace(/\s+/g, '')))];
+  const cm = joined.match(COURSE_RE);
+  const course = cm ? cm[0] : '';
+  let rest = joined.replace(SEC_RE, ' ');
+  if (cm) rest = rest.replace(cm[0], ' ');
+  rest = rest.replace(/[+,]/g, ' ');
+  const vf = /\bVF\b/.test(rest);
+  rest = rest.replace(/\bVF\b/g, ' ');
+  const teacher = rest.replace(/\s+/g, ' ').trim();
+  if (!course && !sections.length && !teacher) return null;
+  return {
+    course,
+    base: course.replace(/-P$/, ''),
+    practical: /-P$/.test(course),
+    sections,
+    teacher,
+    vf,
+    tba: /not\s*allot/i.test(teacher),
+    raw: joined
+  };
+}
+
+/* rows: array of arrays of strings (header rows contain time ranges) */
+function parseGrid(rows){
+  const out = [];
+  const slots = [];
+  let cols = null, day = null;
+  for (const row of rows){
+    const cells = row.map(c => c == null ? '' : String(c).replace(/\r/g, '').trim());
+    const timeIdx = [];
+    cells.forEach((c, i) => { const t = parseTime(c); if (t) timeIdx.push({ i, ...t }); });
+    if (timeIdx.length >= 2){
+      cols = timeIdx;
+      timeIdx.forEach(t => { if (!slots.some(s => s.s === t.s && s.e === t.e)) slots.push({ s: t.s, e: t.e }); });
+      continue;
+    }
+    if (!cols) continue;
+    const first = cols[0].i;
+    let room = '';
+    for (let i = 0; i < first; i++){
+      const c = cells[i];
+      if (!c) continue;
+      const d = normDay(c);
+      if (d) day = d; else if (!LABEL_RE.test(c)) room = (room ? room + ' ' : '') + c.replace(/\s+/g, ' ');
+    }
+    if (!room || !day) continue;
+    for (const col of cols){
+      const p = parseCell(cells[col.i]);
+      if (!p) continue;
+      out.push({ day, room, start: col.s, end: col.e, ...p });
+    }
+  }
+  slots.sort((a, b) => a.s - b.s);
+  return { records: out, slots };
+}
+
+/* Merge consecutive identical slot records into one longer block */
+function buildBlocks(records){
+  const groups = new Map();
+  for (const r of records){
+    const key = [r.day, r.room, r.course, r.sections.join('|'), r.teacher].join('¦');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  }
+  const blocks = [];
+  for (const list of groups.values()){
+    list.sort((a, b) => a.start - b.start);
+    let cur = null;
+    for (const r of list){
+      if (cur && r.start <= cur.end + 5){
+        cur.end = Math.max(cur.end, r.end);
+      } else {
+        if (cur) blocks.push(cur);
+        cur = { ...r };
+      }
+    }
+    if (cur) blocks.push(cur);
+  }
+  blocks.sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) || a.start - b.start || a.room.localeCompare(b.room));
+  return blocks;
+}
+
+/* ---- file type sniffing ---- */
+function sniff(buf){
+  const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 400));
+  if (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46) return 'pdf';
+  if (b[0] === 0x50 && b[1] === 0x4B) return 'xlsx';
+  if (b[0] === 0xD0 && b[1] === 0xCF) return 'xls';
+  const head = String.fromCharCode.apply(null, b).toLowerCase();
+  if (head.includes('<!doctype html') || head.includes('<html') || head.trim().startsWith('<')) return 'html';
+  return 'text';
+}
+/* PDF text items (x, y, w, h, str) of one page -> grid rows. state carries column positions across pages. */
+function pdfItemsToRows(raw, state){
+  const items = raw.filter(i => i.str && i.str.trim() !== '').map(i => ({ s: i.str, x: i.x, y: i.y, w: i.w, h: i.h || 10 }));
+  if (!items.length) return [];
+
+  // 1) bucket into text lines, then glue neighbouring fragments
+  items.sort((a, b) => b.y - a.y);
+  const buckets = [];
+  for (const it of items){
+    const b = buckets.find(b => Math.abs(b.y - it.y) < it.h * 0.45);
+    if (b) b.items.push(it); else buckets.push({ y: it.y, items: [it] });
+  }
+  const merged = [];
+  for (const b of buckets){
+    b.items.sort((p, q) => p.x - q.x);
+    let cur = null;
+    for (const it of b.items){
+      if (cur){
+        const gap = it.x - (cur.x + cur.w);
+        if (gap < cur.h * 0.4 && gap > -cur.h){
+          cur.s += (gap < cur.h * 0.12 ? '' : ' ') + it.s;
+          cur.w = it.x + it.w - cur.x;
+          cur.h = Math.max(cur.h, it.h);
+          continue;
+        }
+        merged.push(cur);
+      }
+      cur = { s: it.s, x: it.x, y: b.y, w: it.w, h: it.h };
+    }
+    if (cur) merged.push(cur);
+  }
+  const cxOf = i => i.x + i.w / 2;
+
+  // 2) header row (time slots) -> column centres
+  const timeItems = merged.map(it => ({ it, t: parseTime(it.s.trim()) })).filter(o => o.t);
+  let cols = null, headerY = null;
+  if (timeItems.length >= 2){
+    const groups = [];
+    for (const o of timeItems){
+      const g = groups.find(g => Math.abs(g.y - o.it.y) < o.it.h);
+      if (g) g.list.push(o); else groups.push({ y: o.it.y, list: [o] });
+    }
+    groups.sort((a, b) => b.list.length - a.list.length || b.y - a.y);
+    const g = groups[0];
+    if (g.list.length >= 2){
+      g.list.sort((a, b) => a.it.x - b.it.x);
+      cols = g.list.map(o => ({ cx: cxOf(o.it), label: o.it.s.trim() }));
+      headerY = g.y;
+    }
+  }
+  if (cols) state.cols = cols; else if (state.cols) cols = state.cols; else return [];
+  const nCols = cols.length;
+  const avgPitch = (cols[nCols - 1].cx - cols[0].cx) / Math.max(1, nCols - 1);
+  const leftBound = cols[0].cx - avgPitch / 2;
+
+  // 3) content = everything below the header, minus header labels
+  const content = merged.filter(i =>
+    !(headerY != null && i.y > headerY - i.h * 0.6) && !LABEL_RE.test(i.s.trim()));
+
+  // 4) rows are anchored by the Day labels in the left column
+  const anchors = content.filter(i => cxOf(i) < leftBound && normDay(i.s.trim())).sort((a, b) => b.y - a.y);
+  if (!anchors.length) return [];
+  const diffs = [];
+  for (let k = 1; k < anchors.length; k++) diffs.push(anchors[k - 1].y - anchors[k].y);
+  diffs.sort((a, b) => a - b);
+  const pitch = diffs.length ? diffs[Math.floor(diffs.length / 2)] : 80;
+
+  const grid = anchors.map(a => ({ day: normDay(a.s.trim()), y: a.y, room: [], cells: Array.from({ length: nCols }, () => []) }));
+
+  // 5) group the remaining text per column into vertical clusters, drop each cluster into its nearest row
+  const byCol = new Map();
+  for (const it of content){
+    if (anchors.includes(it)) continue;
+    const cx = cxOf(it);
+    let col = -1;
+    if (cx >= leftBound){
+      let best = 0, bd = Infinity;
+      cols.forEach((c, i) => { const d = Math.abs(c.cx - cx); if (d < bd){ bd = d; best = i; } });
+      if (bd > avgPitch * 0.8) continue;
+      col = best;
+    }
+    if (!byCol.has(col)) byCol.set(col, []);
+    byCol.get(col).push(it);
+  }
+  for (const [col, list] of byCol){
+    list.sort((a, b) => b.y - a.y || a.x - b.x);
+    const clusters = [];
+    let cur = null;
+    for (const it of list){
+      if (cur && (cur.last.y - it.y) <= Math.max(cur.last.h, it.h) * 2.1){ cur.items.push(it); cur.last = it; }
+      else { cur = { items: [it], last: it }; clusters.push(cur); }
+    }
+    for (const cl of clusters){
+      const center = (cl.items[0].y + cl.last.y) / 2;
+      let bi = 0, bd = Infinity;
+      grid.forEach((g, i) => { const d = Math.abs(g.y - center); if (d < bd){ bd = d; bi = i; } });
+      if (bd > pitch * 0.9) continue;
+      // join fragments on the same line with spaces, lines with \n
+      const lines = [];
+      for (const it of cl.items){
+        const L = lines[lines.length - 1];
+        if (L && Math.abs(L.y - it.y) < it.h * 0.45) L.t += ' ' + it.s.trim(); else lines.push({ y: it.y, t: it.s.trim() });
+      }
+      const txt = lines.map(l => l.t).join(col === -1 ? ' ' : '\n');
+      if (col === -1) grid[bi].room.push(txt); else grid[bi].cells[col].push(txt);
+    }
+  }
+
+  const rows = [['Day', 'Room', ...cols.map(c => c.label)]];
+  for (const g of grid) rows.push([g.day, g.room.join(' '), ...g.cells.map(c => c.join('\n'))]);
+  return rows;
+}
+</script>
+
+<!-- ============ APP ============ -->
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const nat = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true });
+  const STORE_KEY = 'ttf:v1', FKEY = 'ttf:filters';
+  const FKEYS = ['sections', 'teachers', 'courses', 'rooms'];
+  const LABEL = { sections: 'Section', teachers: 'Teacher', courses: 'Course', rooms: 'Room' };
+  const F = () => ({ q: '', sections: [], teachers: [], courses: [], rooms: [], day: '', type: '', hideTba: false });
+  let data = null, view = 'list', showAll = false, pick = { deg: '', sem: '' };
+  let filters = F(), options = {}, tree = {};
+
+  function msg(text, err){
+    $('msg').innerHTML = text ? '<div class="msg' + (err ? ' err' : '') + '">' + esc(text) + '</div>' : '';
+  }
+
+  /* ---------- reading files ---------- */
+  async function readExcel(buf){
+    const wb = XLSX.read(buf, { type: 'array' });
+    let rows = [];
+    for (const name of wb.SheetNames){
+      const ws = wb.Sheets[name];
+      if (!ws || !ws['!ref']) continue;
+      const rg = XLSX.utils.decode_range(ws['!ref']);
+      const grid = [];
+      for (let r = rg.s.r; r <= rg.e.r; r++){
+        const row = [];
+        for (let c = rg.s.c; c <= rg.e.c; c++){
+          const cell = ws[XLSX.utils.encode_cell({ r, c })];
+          row.push(cell ? String(cell.w != null ? cell.w : (cell.v != null ? cell.v : '')) : '');
+        }
+        grid.push(row);
+      }
+      (ws['!merges'] || []).forEach(m => {
+        const v = (grid[m.s.r - rg.s.r] || [])[m.s.c - rg.s.c];
+        if (v == null || v === '') return;
+        for (let r = m.s.r; r <= m.e.r; r++)
+          for (let c = m.s.c; c <= m.e.c; c++){
+            const row = grid[r - rg.s.r];
+            if (row && c - rg.s.c < row.length) row[c - rg.s.c] = v;
+          }
+      });
+      rows = rows.concat(grid);
+    }
+    return rows;
+  }
+  async function readPdf(buf){
+    if (!window.pdfjsLib) throw new Error('The PDF reader did not load. Check your internet connection and reload the page.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    const state = { cols: null };
+    let rows = [];
+    for (let p = 1; p <= pdf.numPages; p++){
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      const items = tc.items.map(i => ({ str: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: i.height || Math.abs(i.transform[3]) || 10 }));
+      rows = rows.concat(pdfItemsToRows(items, state));
+    }
+    return rows;
+  }
+  async function handleFile(file){
+    if (!file) return;
+    msg('Reading ' + file.name + '…');
+    try {
+      const buf = await file.arrayBuffer();
+      const kind = sniff(buf);
+      if (kind === 'html') throw new Error('That looks like a web page, not a timetable. Choose the Excel or PDF file.');
+      const rows = kind === 'pdf' ? await readPdf(buf) : await readExcel(buf);
+      load(rows, file.name, { custom: true });
+    } catch (e){
+      console.error(e);
+      msg('Could not read that file: ' + (e && e.message ? e.message : e), true);
+    }
+  }
+  function load(rows, name, extra){
+    const { records, slots } = parseGrid(rows);
+    const blocks = buildBlocks(records);
+    if (!blocks.length){
+      msg('I could not find any classes in that file. The parser looks for a header row with time slots (like “8:00 - 8:50”), a Day column, a Room column, and cells with a course code and section.', true);
+      return;
+    }
+    data = Object.assign({ name, blocks, slots, loadedAt: Date.now(), checkedAt: Date.now() }, extra || {});
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+    msg('');
+    show();
+  }
+
+  /* ---------- sections -> degree / semester / section tree ---------- */
+  function parseSec(id){
+    const m = id.match(/^(.+?)-(\d+(?:st|nd|rd|th))-([A-Za-z]\d*)$/);
+    return m ? { deg: m[1], sem: m[2], sec: m[3], id } : { deg: 'Other', sem: 'All', sec: id, id };
+  }
+  function buildTree(){
+    tree = {};
+    options.sections.forEach(id => {
+      const p = parseSec(id);
+      ((tree[p.deg] = tree[p.deg] || {})[p.sem] = tree[p.deg][p.sem] || []).push(p);
+    });
+  }
+  const secIds = (deg, sem) => ((tree[deg] || {})[sem] || []).map(p => p.id);
+
+  function show(){
+    $('drop').hidden = true; $('app').hidden = false;
+    const when = data.srcUpdated || data.loadedAt;
+    $('fileInfo').textContent = (data.custom ? 'Your own file · ' : '') + data.name + ' · ' + data.blocks.length + ' classes' +
+      (when ? ' · updated ' + new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '');
+    $('btnRefresh').textContent = data.custom ? 'Use official timetable' : '↻ Refresh';
+    const uniq = a => [...new Set(a.filter(Boolean))].sort(nat);
+    options = {
+      sections: uniq(data.blocks.flatMap(b => b.sections)),
+      teachers: uniq(data.blocks.filter(b => !b.tba).map(b => b.teacher)),
+      courses: uniq(data.blocks.map(b => b.base)),
+      rooms: uniq(data.blocks.map(b => b.room))
+    };
+    FKEYS.forEach(k => { filters[k] = filters[k].filter(v => options[k].includes(v)); });
+    buildTree();
+    pick = { deg: '', sem: '' };
+    if (filters.sections[0]){ const p = parseSec(filters.sections[0]); pick = { deg: p.deg, sem: p.sem }; }
+    else {
+      const degs = Object.keys(tree);
+      if (degs.length === 1) autoSem(degs[0]);
+    }
+    const days = DAY_ORDER.filter(d => data.blocks.some(b => b.day === d));
+    if (filters.day && !days.includes(filters.day)) filters.day = '';
+    $('days').innerHTML = ['All'].concat(days).map(d =>
+      '<button class="pill' + ((d === 'All' ? !filters.day : filters.day === d) ? ' on' : '') + '" data-day="' + (d === 'All' ? '' : d) + '">' + d + '</button>').join('');
+    syncControls();
+    renderQuick(); renderActive(); render();
+  }
+  function autoSem(deg){
+    pick.deg = deg;
+    const sems = Object.keys(tree[deg] || {});
+    pick.sem = sems.length === 1 ? sems[0] : '';
+  }
+
+  /* ---------- quick pick (degree -> semester -> section) ---------- */
+  function pill(label, on, t, v, has){
+    return '<button class="pill' + (on ? ' on' : '') + (has ? ' has' : '') + '" data-t="' + t + '" data-v="' + esc(v) + '">' + esc(label) + '</button>';
+  }
+  function renderQuick(){
+    const degs = Object.keys(tree).sort(nat);
+    const selHas = (deg, sem) => filters.sections.some(id => { const p = parseSec(id); return p.deg === deg && (sem == null || p.sem === sem); });
+    $('degrees').innerHTML = degs.length ? degs.map(d => pill(d, pick.deg === d, 'deg', d, selHas(d))).join('') : '<span class="muted">No sections found in this file.</span>';
+    $('semWrap').hidden = !pick.deg;
+    if (pick.deg){
+      const sems = Object.keys(tree[pick.deg]).sort(nat);
+      $('sems').innerHTML = sems.map(s => pill(s, pick.sem === s, 'sem', s, selHas(pick.deg, s))).join('');
+    }
+    $('secWrap').hidden = !(pick.deg && pick.sem);
+    if (pick.deg && pick.sem){
+      const list = (tree[pick.deg][pick.sem] || []).slice().sort((a, b) => nat(a.sec, b.sec));
+      $('secs').innerHTML = list.map(p => pill(p.sec, filters.sections.includes(p.id), 'sec', p.id, false)).join('');
+      const ids = list.map(p => p.id);
+      $('btnAllSec').textContent = ids.every(i => filters.sections.includes(i)) ? 'Clear all' : 'Select all';
+    }
+  }
+  function renderActive(){
+    let html = '';
+    FKEYS.forEach(k => filters[k].forEach((v, i) => {
+      html += '<span class="chip"><small>' + LABEL[k] + '</small> ' + esc(v) + '<button data-k="' + k + '" data-i="' + i + '" aria-label="Remove ' + esc(v) + '">×</button></span>';
+    }));
+    $('active').innerHTML = html;
+    const n = filters.teachers.length + filters.courses.length + filters.rooms.length + (filters.type ? 1 : 0) + (filters.q.trim() ? 1 : 0);
+    $('moreCount').hidden = !n; $('moreCount').textContent = n;
+  }
+  function syncControls(){
+    $('q').value = filters.q;
+    $('hideTba').checked = filters.hideTba;
+    [...$('typeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.t === filters.type));
+  }
+  function changed(){ renderQuick(); renderActive(); render(); }
+
+  /* ---------- suggestion lists (teacher / course / room) ---------- */
+  function setupSuggest(){
+    document.querySelectorAll('.sg').forEach(box => {
+      const k = box.dataset.k, inp = box.querySelector('input'), list = box.querySelector('.sg-list');
+      const open = () => {
+        const v = inp.value.trim().toLowerCase();
+        const items = (options[k] || []).filter(o => !filters[k].includes(o) && (!v || o.toLowerCase().includes(v))).slice(0, 80);
+        list.innerHTML = items.length
+          ? items.map(o => '<button type="button" class="sg-item" data-v="' + esc(o) + '">' + esc(o) + '</button>').join('')
+          : '<div class="sg-none">No match</div>';
+        list.hidden = false;
+      };
+      inp.addEventListener('focus', open);
+      inp.addEventListener('input', open);
+      inp.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 200));
+      list.addEventListener('pointerdown', e => e.preventDefault());
+      list.addEventListener('click', e => {
+        const b = e.target.closest('.sg-item'); if (!b) return;
+        if (!filters[k].includes(b.dataset.v)) filters[k].push(b.dataset.v);
+        inp.value = ''; list.hidden = true; inp.blur();
+        changed();
+      });
+    });
+  }
+
+  /* ---------- filtering ---------- */
+  function hasFilter(){
+    const f = filters;
+    return FKEYS.some(k => f[k].length) || f.q.trim() || f.day || f.type;
+  }
+  function filtered(){
+    const f = filters, q = f.q.trim().toLowerCase();
+    return data.blocks.filter(b => {
+      if (f.sections.length && !b.sections.some(s => f.sections.includes(s))) return false;
+      if (f.teachers.length && !f.teachers.includes(b.teacher)) return false;
+      if (f.courses.length && !f.courses.includes(b.base)) return false;
+      if (f.rooms.length && !f.rooms.includes(b.room)) return false;
+      if (f.day && b.day !== f.day) return false;
+      if (f.type === 'P' && !b.practical) return false;
+      if (f.type === 'L' && b.practical) return false;
+      if (f.hideTba && b.tba) return false;
+      if (q){
+        const hay = (b.course + ' ' + b.sections.join(' ') + ' ' + b.teacher + ' ' + b.room + ' ' + b.day).toLowerCase();
+        if (!q.split(/\s+/).every(w => hay.includes(w))) return false;
+      }
+      return true;
+    });
+  }
+  function hue(s){ let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; }
+
+  /* ---------- rendering results ---------- */
+  function render(){
+    if (!data) return;
+    try { localStorage.setItem(FKEY, JSON.stringify(filters)); } catch (e) {}
+    const box = $('results');
+    if (!hasFilter() && !showAll){
+      $('count').textContent = ''; $('countTxt').textContent = 'Choose your section to see classes';
+      box.innerHTML = '<div class="card empty"><div class="big">👆</div>Pick your <b>degree</b>, <b>semester</b> and <b>section</b> above.<br><br><button class="btn small" id="btnShowAll">Show all classes</button></div>';
+      return;
+    }
+    const list = filtered();
+    $('count').textContent = list.length; $('countTxt').textContent = list.length === 1 ? 'class' : 'classes';
+    if (!list.length){ box.innerHTML = '<div class="card empty">No classes match these filters.</div>'; return; }
+    box.innerHTML = view === 'list' ? renderList(list) : renderGrid(list);
+  }
+  function renderList(list){
+    let html = '';
+    for (const d of DAY_ORDER){
+      const items = list.filter(b => b.day === d);
+      if (!items.length) continue;
+      html += '<div class="dayhead">' + d + '</div><div class="dayblocks">';
+      for (const b of items){
+        html += '<div class="blk" style="border-left-color:hsl(' + hue(b.base) + ' 65% 55%)">' +
+          '<div class="time">' + fmtMin(b.start) + ' <span>to</span> ' + fmtMin(b.end) + '</div>' +
+          '<div class="course">' + esc(b.course || 'Class') + (b.practical ? '<span class="tag">Lab</span>' : '') + '</div>' +
+          (b.sections.length ? '<div class="meta">' + esc(b.sections.join(' + ')) + '</div>' : '') +
+          '<div class="meta">' + esc(b.teacher || 'No teacher listed') + (b.vf ? ' (VF)' : '') + '</div>' +
+          '<div class="meta">📍 ' + esc(b.room) + '</div></div>';
+      }
+      html += '</div>';
+    }
+    return html;
+  }
+  function renderGrid(list){
+    const slots = data.slots;
+    const short = m => fmtMin(m).replace(' am', '').replace(' pm', '');
+    const head = '<thead><tr><th class="d">Day</th>' + slots.map(s => '<th>' + short(s.s) + '–' + short(s.e) + '</th>').join('') + '</tr></thead>';
+    let body = '';
+    for (const d of DAY_ORDER){
+      const items = list.filter(b => b.day === d).sort((a, b) => a.start - b.start);
+      if (!items.length) continue;
+      const lanes = [];
+      for (const b of items){
+        let lane = lanes.find(l => l.end <= b.start);
+        if (!lane){ lane = { end: 0, blocks: [] }; lanes.push(lane); }
+        lane.blocks.push(b); lane.end = b.end;
+      }
+      lanes.forEach((lane, li) => {
+        body += '<tr>' + (li === 0 ? '<th class="d" rowspan="' + lanes.length + '">' + d + '</th>' : '');
+        let idx = 0;
+        for (const b of lane.blocks){
+          let i0 = slots.findIndex(s => s.s >= b.start - 2);
+          let i1 = -1; slots.forEach((s, i) => { if (s.e <= b.end + 2) i1 = i; });
+          if (i0 < 0 || i1 < i0) continue;
+          if (i0 < idx) i0 = idx;
+          if (i0 > idx) body += '<td colspan="' + (i0 - idx) + '"></td>';
+          const h = hue(b.base);
+          body += '<td colspan="' + (i1 - i0 + 1) + '"><div class="cell" style="border-color:hsl(' + h + ' 65% 55%);background:hsl(' + h + ' 70% 55% / .16)">' +
+            '<b>' + esc(b.course) + '</b>' + esc(b.sections.join(' + ')) + '<br><span class="muted">' + esc(b.teacher) + '<br>' + esc(b.room) + '</span></div></td>';
+          idx = i1 + 1;
+        }
+        if (idx < slots.length) body += '<td colspan="' + (slots.length - idx) + '"></td>';
+        body += '</tr>';
+      });
+    }
+    return '<div class="hint">Swipe sideways to see all time slots →</div><div class="gridwrap"><table class="g">' + head + '<tbody>' + body + '</tbody></table></div>';
+  }
+  function exportCsv(){
+    const list = filtered();
+    const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+    const lines = [['Day','Start','End','Course','Type','Sections','Teacher','Room'].join(',')];
+    list.forEach(b => lines.push([b.day, fmtMin(b.start), fmtMin(b.end), b.course, b.practical ? 'Lab' : 'Lecture', b.sections.join(' + '), b.teacher, b.room].map(q).join(',')));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'timetable-filtered.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- demo ---------- */
+  function demoRows(){
+    return [
+      ['Day','Class Room','8:00 - 8:50','8:50-9:40','9:40-10:30','10:30-11:20'],
+      ['Mon','G-Floor R#1','IT-601\nBS(SE)-7th-M2','IT-601\nBS(SE)-7th-M2','IT-601-P\nBS(CS)-7th-M3\nMs. Nasiha\nAmin VF','IT-601-P\nBS(CS)-7th-M3\nMs. Nasiha\nAmin VF'],
+      ['Mon','G-Floor R#2','BBA-603\nBS(IT)-7th-M1 +\nBS(IT)-7th-M2\nDr. Robina\nRashid','BBA-603\nBS(IT)-7th-M1 +\nBS(IT)-7th-M2\nDr. Robina\nRashid','SE-507\nBS(SE)-5th-M1\nDr. Nayyar Iqbal','SE-507\nBS(SE)-5th-M1\nDr. Nayyar Iqbal'],
+      ['Mon','G-Floor R#3','SE-603\nBS(SE)-7th-M1\nMs. Wajeeha\nAzmat','SE-603\nBS(SE)-7th-M1\nMs. Wajeeha\nAzmat','CS-505-P\nBS(AI)-5th-M3\nNot Alloted','CS-505-P\nBS(AI)-5th-M3\nNot Alloted'],
+      ['Mon','First Floor R#1','CS-305\nBS(CS)-1st-M1\nMr. Akmal\nRehan','CS-305\nBS(CS)-1st-M1\nMr. Akmal\nRehan','SE-401-P\nBS(CS)-3rd-M1\nMiss. Nabeela\nAshraf','SE-401-P\nBS(CS)-3rd-M1\nMiss. Nabeela\nAshraf'],
+      ['Mon','First Floor Lab#2','SE-507\nBS(SE)-5th-M2\nDr. Nayyar Iqbal','SE-507\nBS(SE)-5th-M2\nDr. Nayyar Iqbal','CS-409\nBS(BI)-3rd-M1 +\nBS(BI)-3rd-M2\n+BS(BI)-3rd-E1\nMahnoor\nHashmi','CS-409\nBS(BI)-3rd-M1 +\nBS(BI)-3rd-M2\n+BS(BI)-3rd-E1\nMahnoor\nHashmi'],
+      ['Tue','G-Floor R#2','SE-603\nBS(SE)-7th-M1\nMs. Wajeeha\nAzmat','SE-603\nBS(SE)-7th-M1\nMs. Wajeeha\nAzmat','',''],
+    ];
+  }
+
+  /* ---------- events ---------- */
+  $('btnOwn').onclick = () => $('file').click();
+  $('drop').onclick = () => $('file').click();
+  $('file').onchange = e => { handleFile(e.target.files[0]); e.target.value = ''; };
+  ['dragenter','dragover'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+  ['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+  $('drop').addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+
+  $('quick').addEventListener('click', e => {
+    const p = e.target.closest('.pill'); const x = e.target.closest('.chip button');
+    if (x){ filters[x.dataset.k].splice(+x.dataset.i, 1); changed(); return; }
+    if (e.target.id === 'btnAllSec'){
+      const ids = secIds(pick.deg, pick.sem);
+      const all = ids.every(i => filters.sections.includes(i));
+      filters.sections = all ? filters.sections.filter(i => !ids.includes(i)) : [...new Set(filters.sections.concat(ids))];
+      changed(); return;
+    }
+    if (!p) return;
+    const t = p.dataset.t, v = p.dataset.v;
+    if (t === 'deg'){ autoSem(v); renderQuick(); }
+    else if (t === 'sem'){ pick.sem = v; renderQuick(); }
+    else if (t === 'sec'){
+      const i = filters.sections.indexOf(v);
+      if (i >= 0) filters.sections.splice(i, 1); else filters.sections.push(v);
+      changed();
+    }
+  });
+  $('days').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filters.day = b.dataset.day;
+    [...$('days').children].forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  $('q').oninput = e => { filters.q = e.target.value; renderActive(); render(); };
+  $('typeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filters.type = b.dataset.t; syncControls(); renderActive(); render();
+  });
+  $('hideTba').onchange = e => { filters.hideTba = e.target.checked; render(); };
+  $('btnReset').onclick = () => {
+    filters = F(); showAll = false; pick = { deg: '', sem: '' };
+    const degs = Object.keys(tree); if (degs.length === 1) autoSem(degs[0]);
+    syncControls();
+    [...$('days').children].forEach((x, i) => x.classList.toggle('on', i === 0));
+    document.querySelectorAll('.sg input').forEach(i => { i.value = ''; });
+    changed();
+  };
+  $('btnCsv').onclick = exportCsv;
+  $('results').addEventListener('click', e => { if (e.target.id === 'btnShowAll'){ showAll = true; render(); } });
+  $('viewSeg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    view = b.dataset.v;
+    [...$('viewSeg').children].forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  setupSuggest();
+
+  /* restore the last timetable and filters */
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    if (saved){
+      const d = JSON.parse(saved);
+      if (d && d.blocks && d.blocks.length){
+        data = d;
+        try { filters = Object.assign(F(), JSON.parse(localStorage.getItem(FKEY) || '{}')); } catch (e) {}
+        show();
+      }
+    }
+  } catch (e) {}
+
+  /* ---------- official timetable (link set once by the site owner) ---------- */
+  const CFG = (typeof CONFIG !== 'undefined') ? CONFIG : {};
+  const REFRESH_MS = (CFG.REFRESH_MINUTES || 30) * 60000;
+  function persist(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+  function b64ToBuf(b64){ const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+  async function callConnector(q){
+    const c = CFG.CONNECTOR_URL;
+    const r = await fetch(c + (c.includes('?') ? '&' : '?') + 'v=' + Date.now() + (q || ''));
+    if (!r.ok) throw new Error('The timetable server answered HTTP ' + r.status + '.');
+    let j;
+    try { j = JSON.parse(await r.text()); }
+    catch (e) { throw new Error('The timetable server did not return data.'); }
+    if (!j.ok) throw new Error(j.error || 'The timetable server reported an error.');
+    return j;
+  }
+  async function sync(force){
+    if (!CFG.CONNECTOR_URL){
+      if (force) msg('No official timetable is connected to this site yet. You can upload a file instead.', true);
+      return;
+    }
+    if (!force && data && data.custom) return;
+    if (!force && data && data.checkedAt && Date.now() - data.checkedAt < REFRESH_MS) return;
+    msg(data ? 'Checking for a newer timetable…' : 'Loading the semester timetable…');
+    try {
+      if (data && !data.custom && data.srcUpdated){
+        const m = await callConnector('&meta=1');
+        if (m.updated && m.updated === data.srcUpdated){ data.checkedAt = Date.now(); persist(); msg(''); return; }
+      }
+      const j = await callConnector('');
+      const buf = b64ToBuf(j.b64);
+      const kind = sniff(buf);
+      if (kind === 'html') throw new Error('The timetable server returned a web page, not a file.');
+      const rows = kind === 'pdf' ? await readPdf(buf) : await readExcel(buf);
+      load(rows, j.name, { srcUpdated: j.updated || 0 });
+    } catch (e){
+      const t = (e && e.message) ? e.message : String(e);
+      msg(data ? 'Could not check for updates (' + t + ') Showing your saved copy.' : t + ' You can upload the file below instead.', true);
+      if (!data) $('drop').hidden = false;
+    }
+  }
+  $('btnRefresh').onclick = () => sync(true);
+  if (CFG.TITLE){ $('title').textContent = '📅 ' + CFG.TITLE; document.title = CFG.TITLE; }
+  $('btnRefresh').hidden = !CFG.CONNECTOR_URL;
+  if (!data){
+    $('drop').hidden = !!CFG.CONNECTOR_URL;
+    $('fileInfo').textContent = CFG.CONNECTOR_URL ? 'Loading the semester timetable…' : 'No official timetable connected yet';
+    if (!CFG.CONNECTOR_URL) msg('No official timetable is connected to this site yet. You can upload a file to use it.');
+  }
+  sync(false);
+})();
+</script>
+</body>
+</html>

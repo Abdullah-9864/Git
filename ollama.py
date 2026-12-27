@@ -1,7 +1,7 @@
 
 import requests
 
-MODEL = "gemma4:12b"  # 👈 use the exact name from `ollama list`
+MODEL = "qwen3.5:4b"  # 👈 use the exact name from `ollama list`
 
 def chat():
     messages = [{"role": "system", "content": "You are a helpful assistant."}]

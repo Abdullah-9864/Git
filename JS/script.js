@@ -34,6 +34,14 @@ console.log(t);
 let t=3433;
 
 
+var y=12;
+{
+    var y=2;
+}
+
+console.log(y);
+
+
 
 
 

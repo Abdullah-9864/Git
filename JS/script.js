@@ -1,51 +1,15 @@
+let selectedUser=null;
+console.log(selectedUser)
 
-// const a;
+const sym=Symbol("id");
 
-
-let x;                 //variable declaration
-function foo() {}      //function declaration
-class Bar {}           //class declaration
-
-
-x=23;                  //initialization
-
-
-var r=232;
-console.log(window.r)
-
-
-var r;
-
-const name="abdullah";
-
-const bride="laby";
-
-
-console.log(w);
-
-
-
-var w=345;
-
-
-
-console.log(t);
-
-let t=3433;
-
-
-var y=12;
+const user=
 {
-    var y=2;
+    [sym]:123,
+    name:"Abdullah"
 }
 
-console.log(y);
-
-
-
-
-
-
-
+console.log(user[sym]);
+console.log(user.name)
 
 

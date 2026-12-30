@@ -1,30 +1,32 @@
-let selectedUser=null;
-console.log(selectedUser)
 
-const sym=Symbol("id");
-
-const user=
-{
-    [sym]:123,
-    name:"Abdullah"
-}
-
-console.log(user[sym]);
-console.log(user.name)
+const user={};
+user.name="Library A data";
+user.name="Library B data";
+console.log(user.name);
 
 
 
-let name=Symbol("name");
+const data={
+    // libraryAKey:"abdullah"
+};
+const libraryAKey=Symbol("internal");
+const libraryBKey=Symbol("internal");
 
-console.log(name);
+data[libraryAKey]="Library A data";
+data[libraryBKey]="Library B data";
 
-const record=
-{
-    [name]:"abdullah"
-}
+console.log(data[libraryAKey]);
 
-console.log(record[name])
-console.log(record.name)
+
+
+
+
+
+// console.log(Object.keys(user)); // ["name"]
+// console.log(Object.getOwnPropertySymbols(user));
+// // [Symbol(id), Symbol(internalCode), Symbol(createdAt)]
+
+
 
 
 

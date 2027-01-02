@@ -22,12 +22,18 @@ console.log(data[libraryAKey]);
 
 
 
+
+
+
 // console.log(Object.keys(user)); // ["name"]
 // console.log(Object.getOwnPropertySymbols(user));
 // // [Symbol(id), Symbol(internalCode), Symbol(createdAt)]
 
 
 
+
+
+console.log(0.1+0.2);
 
 
 

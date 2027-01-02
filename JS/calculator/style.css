@@ -1,0 +1,30 @@
+.display
+{
+    font-family: 'Press Start 2P', cursive;
+    width:350px;
+    height:100px;
+    background-color: #0864e4;
+    color:rgb(0, 0, 0);
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    text-align:right;
+}
+#expression
+{
+    font-size:25px;
+}
+#result
+{
+    font-size:35px;
+}
+
+.buttons
+{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    width:320px;
+    gap:10px;
+
+
+}
